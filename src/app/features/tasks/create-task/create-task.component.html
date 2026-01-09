@@ -1,0 +1,49 @@
+<div class="container">
+  <div class="form-container">
+    <h2>Nova Tarefa</h2>
+    
+    <form [formGroup]="createTaskForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="description">Descrição</label>
+        <textarea
+          id="description"
+          formControlName="description"
+          rows="4"
+          placeholder="Descreva a tarefa..."
+          [class.ng-invalid]="description?.invalid && description?.touched"
+        ></textarea>
+        <div class="error-message" *ngIf="description?.invalid && description?.touched">
+          <span *ngIf="description?.errors?.['required']">Descrição é obrigatória</span>
+          <span *ngIf="description?.errors?.['minlength']">Descrição deve ter no mínimo 3 caracteres</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="priority">Prioridade</label>
+        <select
+          id="priority"
+          formControlName="priority"
+          [class.ng-invalid]="priority?.invalid && priority?.touched"
+        >
+          <option *ngFor="let p of priorities" [value]="p.value">{{ p.label }}</option>
+        </select>
+        <div class="error-message" *ngIf="priority?.invalid && priority?.touched">
+          <span *ngIf="priority?.errors?.['required']">Prioridade é obrigatória</span>
+        </div>
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="isLoading">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+          {{ isLoading ? 'Criando...' : 'Criar Tarefa' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

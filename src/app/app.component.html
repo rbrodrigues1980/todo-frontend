@@ -1,0 +1,6 @@
+<div class="header" *ngIf="authService.isAuthenticated()">
+  <h1>Todo App - Viceri</h1>
+  <button class="btn btn-secondary" (click)="logout()">Sair</button>
+</div>
+
+<router-outlet></router-outlet>

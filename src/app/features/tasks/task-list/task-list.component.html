@@ -1,0 +1,49 @@
+<div class="container">
+  <div class="task-list">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+      <h2 style="margin: 0;">Tarefas Pendentes</h2>
+      <button class="btn btn-primary" routerLink="/tasks/create">
+        + Nova Tarefa
+      </button>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="loading" *ngIf="isLoading">
+      Carregando tarefas...
+    </div>
+
+    <div class="empty-state" *ngIf="!isLoading && tasks.length === 0">
+      <p>Nenhuma tarefa pendente</p>
+    </div>
+
+    <div *ngIf="!isLoading && tasks.length > 0">
+      <div class="task-item" *ngFor="let task of tasks">
+        <div class="task-content">
+          <div class="task-description">{{ task.description }}</div>
+          <div class="task-meta">
+            <app-priority-badge [priority]="task.priority"></app-priority-badge>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button
+            class="btn btn-secondary"
+            (click)="editTask(task)"
+            [disabled]="isCompleting(task.id)"
+          >
+            Editar
+          </button>
+          <button
+            class="btn btn-success"
+            (click)="markAsDone(task.id)"
+            [disabled]="isCompleting(task.id)"
+          >
+            {{ isCompleting(task.id) ? 'Concluindo...' : 'Concluir' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
