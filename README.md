@@ -307,3 +307,70 @@ Os testes seguem a mesma estrutura do código fonte:
 - **Angular Testing Utilities**: Utilitários do Angular
 - **HttpClientTestingModule**: Mocks para requisições HTTP
 - **RouterTestingModule**: Mocks para navegação
+
+## Deploy na AWS
+
+Esta seção descreve como publicar a aplicação na AWS, separando frontend estático do backend (API) e usando serviços padrão de mercado para uma solução simples, barata e escalável.
+
+### Arquitetura Recomendada
+
+#### 1. Frontend (Angular)
+
+**Build do Angular:**
+```bash
+ng build --configuration production
+```
+
+**Hospedagem:**
+- Hospedar os arquivos estáticos em **S3** (bucket privado ou público-controlado)
+- Servir via **CloudFront** (CDN) na frente do S3
+- **HTTPS** com ACM (AWS Certificate Manager)
+- **Domínio** com Route 53
+- (Opcional) Invalidation do CloudFront a cada deploy
+
+✅ **Vantagem**: Barato, rápido e muito estável para SPA.
+
+#### 2. Backend (Node/Express API)
+
+**Opção A — ECS Fargate (Recomendado)**
+
+- Containerizar a API com **Docker**
+- Publicar a imagem no **ECR**
+- Rodar no **ECS Fargate** atrás de um **Application Load Balancer (ALB)**
+- **HTTPS** no ALB com ACM
+- Variáveis de ambiente e segredos em **SSM Parameter Store** ou **Secrets Manager**
+- Logs no **CloudWatch Logs**
+
+**Banco de dados:**
+- Para produção, migrar de SQLite para **RDS PostgreSQL** (ou MySQL)
+- Ajustar o Prisma `DATABASE_URL` para apontar para o RDS
+- Rodar migrations no deploy (`prisma migrate deploy`)
+
+✅ **Vantagem**: Escalável, sem gerenciar servidor, padrão bem aceito.
+
+**Opção B — Elastic Beanstalk (Alternativa mais rápida)**
+
+- Backend no **Elastic Beanstalk** (Node) + **RDS**
+- Frontend no **S3** + **CloudFront**
+
+✅ **Vantagem**: Menos configuração; ainda fica bem apresentável.
+
+#### 3. Rede e Segurança
+
+**VPC Configuration:**
+- Subnets públicas (ALB)
+- Subnets privadas (serviço ECS + RDS)
+
+**Security Groups:**
+- ALB aceita 443 do mundo
+- ECS aceita somente tráfego do ALB
+- RDS aceita somente tráfego do ECS
+- (Opcional) WAF no CloudFront/ALB
+
+#### 4. CI/CD (Deploy Automático)
+
+**GitHub Actions** (ou CodePipeline) para:
+- Rodar testes
+- Build do frontend → upload S3 + invalidation CloudFront
+- Build do backend → push ECR → update ECS service (rolling deploy)
+- Variáveis sensíveis fora do código (Secrets Manager/SSM)
